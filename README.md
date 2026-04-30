@@ -1,34 +1,87 @@
-# MedAgentPro — 多智能体皮肤并发症问诊系统
+<div align="center">
 
-基于 **LangChain + LangGraph + FastAPI + React** 的混合图调度多智能体智能问诊协作系统。用户输入症状（可带图片），系统自动完成输入改写、主治医生 ReAct 推理、合规审查、报告生成全流程，支持追问交互与条件回滚。
+# MedAgentPro
+
+**Multi-Agent Skin Complication Diagnosis System**
+
+[![Python](https://img.shields.io/badge/Python-3.11%2B-blue)](https://www.python.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-20%2B-green)](https://nodejs.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![LangGraph](https://img.shields.io/badge/🦜LangGraph-1C1C1C)](https://langchain-ai.github.io/langgraph/)
+[![License](https://img.shields.io/badge/License-Academic%20Use-orange)](./LICENSE)
+
+<p>
+  <a href="./README_ZH.md">简体中文</a>
+</p>
+
+</div>
 
 ---
 
-## 快速开始
+## Introduction
 
-### 环境要求
-- Python >= 3.11
-- Node.js >= 20
-- uv >= 0.9
+MedAgentPro is a hybrid graph-scheduled multi-agent intelligent diagnosis collaboration system built on **LangChain + LangGraph + FastAPI + React**.
 
-### 1. 克隆与配置
+A core design goal of this system is to **freely integrate traditional computer vision (CV) classification models** alongside large language models (LLMs). While LLMs excel at semantic reasoning and report generation, they often lack fine-grained visual discrimination for dermatological lesions. MedAgentPro bridges this gap by reserving standardized tool interfaces for traditional CNNs, Vision Transformers (ViT), or classical machine learning classifiers. This allows domain-specific medical image models to work seamlessly within the agent workflow, significantly improving diagnostic accuracy in intelligent healthcare.
 
-```bash
-cd baseDocter
-cp .env.example .env
-# 编辑 .env 填入你的 LLM API KEY
+Users input symptoms (with optional images), and the system automatically completes the full workflow of input rewriting, attending physician ReAct reasoning, compliance review, and report generation — with support for follow-up interactions and conditional rollback.
+
+## Core Features
+
+- 🧠 **Multi-Agent Collaboration** — Four agent nodes (Input Rewrite, Attending Physician, Compliance Review, Report Generation) work in series and parallel
+- 🔁 **ReAct Reasoning Loop** — The attending physician agent can freely invoke tools for multi-turn reasoning
+- 🛡️ **Compliance Review & Rollback** — Multi-dimensional compliance scoring; automatic rollback to the attending physician node if the score is insufficient
+- 💬 **Follow-up Interaction** — The agent proactively asks questions when information is insufficient; the workflow resumes from checkpoint after user response
+- 📊 **Real-time SSE Streaming** — Node execution, tool calls, and reasoning steps are pushed to the frontend in real time
+- 📄 **Multi-format Reports** — Export reports as Markdown / JSON / HTML / PDF
+- 🖼️ **Free Integration of Traditional Vision Models** — Standardized image classification tool interfaces let you plug in any CNN, ViT, or classical ML classifier, compensating for the visual discrimination limits of pure-text LLMs
+- 🔌 **LLM Multi-layer Fallback** — Automatically switches to fallback LLM when the primary LLM fails, ensuring service availability
+
+## Architecture
+
+```
+User Input ──► Input Rewrite Agent ──► Attending Physician Agent (ReAct + Tools)
+                                           │
+                         ┌─────────────────┼─────────────────┐
+                         ▼                 ▼                 ▼
+                 classify_skin    retrieve_knowledge    ask_patient
+                         │                 │                 │
+                         └─────────────────┴─────────────────┘
+                                           │
+                              Diagnosis ──► Compliance Review Agent
+                                                   │
+                                    Pass ──► Report Generation Agent
+                                    Fail ──┘ (Rollback Attending Physician)
 ```
 
-### 2. 启动后端
+## Quick Start
+
+### Requirements
+
+- Python >= 3.11
+- Node.js >= 20
+- [uv](https://docs.astral.sh/uv/) >= 0.9
+
+### 1. Clone & Configure
+
+```bash
+git clone https://github.com/yourusername/medagentpro.git
+cd medagentpro
+cp .env.example .env
+# Edit .env and fill in your LLM API KEY
+```
+
+### 2. Start Backend
 
 ```bash
 uv sync
 uv run python -m backend.main
 ```
 
-后端默认运行在 http://localhost:8000，API 文档见 http://localhost:8000/docs
+The backend runs at `http://localhost:8000` by default. API docs are available at `http://localhost:8000/docs`.
 
-### 3. 启动前端
+### 3. Start Frontend
 
 ```bash
 cd frontend
@@ -36,47 +89,11 @@ npm install
 npm run dev
 ```
 
-前端默认运行在 http://localhost:5173
+The frontend runs at `http://localhost:5173` by default.
 
----
+## Configuration
 
-## 核心架构
-
-```
-用户输入 ──► 输入改写 Agent ──► 主治医生 Agent（ReAct + 工具）
-                                      │
-                    ┌─────────────────┼─────────────────┐
-                    ▼                 ▼                 ▼
-            classify_skin    retrieve_knowledge    ask_patient
-                    │                 │                 │
-                    └─────────────────┴─────────────────┘
-                                      │
-                         诊断完成 ──► 合规审查 Agent
-                                            │
-                               评分通过 ──► 报告生成 Agent
-                               评分失败 ──┘（回滚主治医生）
-```
-
-### 四大 Agent 节点
-
-| 节点 | 职责 |
-|------|------|
-| `input_rewrite` | 提取结构化 PatientProfile |
-| `attending_physician` | ReAct 推理，自由调用工具 |
-| `compliance_review` | 多维度合规评分，失败回滚 |
-| `report_generation` | Markdown / JSON / HTML / PDF 报告 |
-
-### 工具预留接口
-
-- `classify_skin` — 皮肤病图像分类（待接入真实模型）
-- `retrieve_knowledge` — LightRAG/Neo4j 知识检索（待接入真实服务）
-- `ask_patient` — 患者追问交互
-
----
-
-## 配置说明
-
-### `.env` — 敏感配置
+### `.env` — Sensitive Config
 
 ```env
 PRIMARY_LLM_PROVIDER=openai
@@ -88,93 +105,76 @@ FALLBACK_LLM_MODEL=gpt-4o-mini
 FALLBACK_LLM_API_KEY=sk-xxx
 ```
 
-支持多层兜底：主 LLM 不可用自动切换 fallback，可配置第三层。
+Supports multi-layer fallback: automatically switches to fallback when the primary LLM is unavailable. A third layer can also be configured.
 
-### `config.yaml` — 业务配置
+### `config.yaml` — Business Config
 
-- 合规评分维度与权重
-- 诊断置信度阈值
-- 报告模板参数
-- Trace 日志开关
+- Compliance scoring dimensions and weights (Safety 40%, Evidence Sufficiency 35%, Expression Standardization 25%)
+- Diagnosis confidence threshold
+- Report template parameters
+- Trace logging switches
 
----
+## API Endpoints
 
-## 前端特性
+| Method | Path | Description |
+|--------|------|-------------|
+| `POST` | `/api/chat` | Start a diagnosis session |
+| `POST` | `/api/chat/resume` | Resume after answering a follow-up question |
+| `GET`  | `/api/chat/stream` | SSE streaming diagnosis |
+| `GET`  | `/api/chat/resume/stream` | SSE streaming resume |
+| `GET`  | `/api/report/download` | Download report |
+| `GET`  | `/api/health` | Health check |
 
-- **三栏布局**：左侧对话、中间执行追踪（Kimi 风格时间线）、右侧报告预览
-- **实时 SSE**：节点执行、工具调用、思考过程实时推送
-- **追问交互**：Agent 主动提问，用户回答后继续诊断
-- **多格式导出**：Markdown / JSON / HTML / PDF
-
----
-
-## API 端点
-
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| POST | `/api/chat` | 发起问诊 |
-| POST | `/api/chat/resume` | 回答追问后恢复 |
-| GET | `/api/chat/stream` | SSE 流式问诊 |
-| GET | `/api/chat/resume/stream` | SSE 流式恢复 |
-| GET | `/api/report/download` | 下载报告 |
-| GET | `/api/health` | 健康检查 |
-
----
-
-## 测试
+## Testing
 
 ```bash
 uv run pytest tests/
 ```
 
----
-
-## 日志
-
-后端使用 `loguru`，控制台彩色输出 + 文件轮转。每条日志自动携带 `thread_id`，方便链路追踪。
+## Project Structure
 
 ```
-19:42:01 | INFO     | backend.graph.runner:run:85 - [a1b2c3d4] 🚀 启动问诊流程 thread_id=a1b2c3d4-e5f6-...
-19:42:02 | INFO     | backend.agents.base:run:72 - [a1b2c3d4] ▶️  节点启动: input_rewrite
-19:42:03 | INFO     | backend.llm.manager:invoke:90 - [a1b2c3d4] 🤖 LLM 调用: model=gpt-4o purpose=input_rewrite
+backend/
+  main.py              FastAPI entry point
+  config.py            Pydantic Settings + YAML config
+  logger.py            loguru logging
+  models.py            Pydantic shared models
+  api/                 REST routes & SSE streaming
+  graph/               LangGraph state graph builder & runner
+  agents/              Agent wrappers & prompt templates
+  tools/               Tool registry
+  llm/                 LLMManager (multi-provider + fallback)
+  report/              Report renderer & templates
+frontend/
+  src/                 React + TypeScript frontend
 ```
 
----
+## Logging
 
-## 扩展指南
+The backend uses `loguru` with colored console output and file rotation (10MB rotation, 7-day retention). Every log entry carries a `thread_id` for distributed tracing.
 
-### 新增工具
-
-1. 在 `backend/tools/` 下新建文件，使用 `@tool` 装饰器
-2. 在 `backend/tools/registry.py` 中注册
-3. 主治医生 Agent 自动发现新工具
-
-### 接入真实图像分类
-
-编辑 `backend/tools/classify_skin.py`，替换 mock 实现：
-
-```python
-@tool
-async def classify_skin(image_base64: str) -> dict:
-    # 调用你的模型服务
-    result = await your_model_service.predict(image_base64)
-    return result
+```
+19:42:01 | INFO     | backend.graph.runner:run:85 - [a1b2c3d4] 🚀 Start diagnosis thread_id=...
+19:42:02 | INFO     | backend.agents.base:run:72 - [a1b2c3d4] ▶️  Node started: input_rewrite
+19:42:03 | INFO     | backend.llm.manager:invoke:90 - [a1b2c3d4] 🤖 LLM call: model=gpt-4o
 ```
 
-### 接入 LightRAG/Neo4j
+## Extension Guide
 
-编辑 `backend/tools/retrieve_knowledge.py`：
+### Add a New Tool
 
-```python
-@tool
-async def retrieve_knowledge(queries: List[str]) -> dict:
-    # 调用 LightRAG 或 Neo4j 检索服务
-    results = await lightrag.query(queries)
-    return {"results": results, "source": "lightrag"}
-```
+1. Create a new file in `backend/tools/` using the `@tool` decorator
+2. Register it in `backend/tools/registry.py`
+3. The attending physician agent will auto-discover the new tool
 
----
+### Integrate Real Image Classification
 
-## 许可
+Edit `backend/tools/classify_skin.py` and replace the mock implementation.
 
-本项目仅供学术研究与学习交流使用。
+### Integrate Knowledge Retrieval
+
+Edit `backend/tools/retrieve_knowledge.py` to connect to LightRAG or Neo4j.
+
+## License
+
+This project is for **academic research and educational purposes only**.
