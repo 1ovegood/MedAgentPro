@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <style>
+        :root { --primary: #2563eb; --success: #10b981; --warning: #f59e0b; --danger: #ef4444; }
+        * { box-sizing: border-box; }
+        body { font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; max-width: 860px; margin: 0 auto; padding: 40px 24px; color: #1f2937; line-height: 1.7; background: #f8fafc; }
+        .page { background: #fff; border-radius: 16px; padding: 40px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .header { text-align: center; margin-bottom: 32px; padding-bottom: 24px; border-bottom: 2px solid #e5e7eb; }
+        .header .logo { font-size: 28px; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+        .header .subtitle { color: #6b7280; font-size: 14px; margin-top: 6px; }
+        h1 { font-size: 22px; color: #111827; margin-top: 28px; padding-bottom: 8px; border-bottom: 1px solid #e5e7eb; }
+        h2 { font-size: 18px; color: #374151; margin-top: 24px; }
+        h3 { font-size: 16px; color: #4b5563; }
+        p { margin: 10px 0; }
+        ul, ol { padding-left: 20px; }
+        li { margin: 6px 0; }
+        blockquote { background: #eff6ff; border-left: 4px solid var(--primary); padding: 14px 18px; margin: 16px 0; border-radius: 0 8px 8px 0; color: #1e40af; }
+        code { background: #f3f4f6; padding: 2px 8px; border-radius: 4px; font-size: 0.9em; font-family: "SF Mono", Consolas, monospace; }
+        pre { background: #1f2937; color: #e5e7eb; padding: 16px; border-radius: 10px; overflow-x: auto; font-size: 0.9em; }
+        table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.95em; }
+        th, td { border: 1px solid #d1d5db; padding: 10px 14px; text-align: left; }
+        th { background: #f9fafb; font-weight: 600; color: #374151; }
+        tr:nth-child(even) { background: #f9fafb; }
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.8em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+        .badge-pass { background: #d1fae5; color: #065f46; }
+        .badge-fail { background: #fee2e2; color: #991b1b; }
+        .badge-warn { background: #fef3c7; color: #92400e; }
+        .score-bar { height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; margin: 6px 0; }
+        .score-bar-fill { height: 100%; background: var(--primary); border-radius: 4px; }
+        .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #e5e7eb; font-size: 0.85em; color: #6b7280; text-align: center; }
+        .section-box { background: #f9fafb; border-radius: 12px; padding: 20px; margin: 16px 0; }
+        .section-box h3 { margin-top: 0; color: var(--primary); }
+        @media print { body { background: #fff; } .page { box-shadow: none; padding: 0; } }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="header">
+            <div class="logo">🏥 MedAgentPro</div>
+            <div class="subtitle">智能皮肤问诊报告 · AI 辅助生成</div>
+        </div>
+        {{ content | safe }}
+        <div class="footer">
+            本报告由 AI 辅助生成，仅供参考，不作为最终医疗诊断依据。如有不适，请及时到正规医疗机构就诊。
+        </div>
+    </div>
+</body>
+</html>

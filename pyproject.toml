@@ -1,0 +1,44 @@
+[project]
+name = "medagentpro"
+version = "0.1.0"
+description = "多智能体皮肤并发症问诊系统"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.34.0",
+    "langgraph>=0.3.0",
+    "langchain>=0.3.0",
+    "langchain-openai>=0.3.0",
+    "langchain-community>=0.3.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "loguru>=0.7.3",
+    "jinja2>=3.1.5",
+    "aiofiles>=24.1.0",
+    "python-multipart>=0.0.20",
+    "weasyprint>=63.0; sys_platform != 'win32'",
+    "markdown>=3.7",
+    "pyyaml>=6.0.2",
+    "httpx>=0.28.0",
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.25.0",
+]
+
+[project.optional-dependencies]
+dev = ["ruff>=0.9.0", "mypy>=1.14.0"]
+
+[tool.uv]
+default-groups = []
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+select = ["E", "F", "I", "W"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
